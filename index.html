@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Peak Health" />
+  <title>Operation Peak Health</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080808;
+      --surface: #111111;
+      --surface2: #181818;
+      --border: #222222;
+      --text: #e8e8e8;
+      --muted: #555555;
+      --muted2: #333333;
+      --green: #4ade80;
+      --yellow: #fbbf24;
+      --orange: #fb923c;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8,8,8,0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: calc(var(--safe-top) + 12px) 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .project-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      line-height: 1.1;
+      color: #fff;
+    }
+
+    .phase-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      padding: 4px 8px;
+      border-radius: 20px;
+      border: 1px solid currentColor;
+      margin-top: 2px;
+    }
+
+    .week-strip {
+      display: flex;
+      gap: 3px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .week-strip::-webkit-scrollbar { display: none; }
+
+    .week-btn {
+      flex-shrink: 0;
+      width: 34px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: transparent;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-top: 1px solid var(--border);
+      margin-top: 2px;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex-shrink: 0;
+      padding: 10px 14px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--muted);
+    }
+    .tab-btn.active { border-bottom-color: currentColor; }
+
+    /* Content */
+    .content {
+      padding: 20px 16px calc(var(--safe-bottom) + 24px);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 10px;
+    }
+
+    .card.accent {
+      border-left-width: 3px;
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    /* KPI grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .kpi-icon { font-size: 20px; margin-bottom: 6px; }
+    .kpi-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-values { display: flex; justify-content: space-between; align-items: baseline; }
+    .kpi-base { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted2); }
+    .kpi-target { font-family: 'DM Mono', monospace; font-size: 12px; }
+
+    /* Workout day */
+    .workout-day {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      transition: all 0.2s;
+    }
+    .workout-day.done { border-color: transparent; }
+    .workout-day.rest { opacity: 0.4; }
+
+    .day-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .day-info { display: flex; align-items: center; gap: 12px; }
+    .day-label { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); min-width: 28px; }
+    .day-type { font-size: 14px; font-weight: 500; }
+
+    .check-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .exercises {
+      margin-top: 10px;
+      padding-left: 40px;
+    }
+    .exercise-item {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* Meal accordion */
+    .meal-btn {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      margin-bottom: 2px;
+      transition: all 0.15s;
+    }
+    .meal-btn.open { border-radius: 12px 12px 0 0; margin-bottom: 0; }
+
+    .meal-info { display: flex; align-items: center; gap: 12px; }
+    .meal-icon { font-size: 22px; }
+    .meal-name { font-size: 14px; font-weight: 500; }
+    .meal-meta { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .meal-toggle { font-size: 20px; font-weight: 300; }
+
+    .meal-options {
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .meal-option {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #aaa;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .meal-option:last-child { border-bottom: none; }
+    .meal-arrow { flex-shrink: 0; font-size: 14px; }
+
+    /* Risk */
+    .risk-card {
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 10px;
+      border: 1px solid;
+      border-left-width: 3px;
+    }
+
+    .risk-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .risk-name { font-size: 15px; font-weight: 500; }
+    .risk-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+    }
+    .risk-text { font-size: 13px; color: #888; line-height: 1.6; margin-bottom: 10px; }
+    .risk-backup {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      background: var(--surface2);
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: var(--muted);
+    }
+
+    /* Review */
+    .rating-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .rating-btn {
+      flex: 1;
+      min-width: 28px;
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .rating-btn.active { color: #000; border-color: transparent; }
+
+    textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      padding: 12px;
+      resize: vertical;
+      min-height: 100px;
+      outline: none;
+      line-height: 1.6;
+    }
+    textarea::placeholder { color: var(--muted2); }
+
+    .week-log-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .week-log-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .week-log-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .week-log-data { font-size: 11px; }
+
+    /* Sprint tasks */
+    .sprint-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--surface2);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: #ccc;
+    }
+    .sprint-item:last-child { border-bottom: none; }
+    .sprint-arrow { flex-shrink: 0; font-size: 16px; margin-top: -1px; }
+
+    /* Hint box */
+    .hint-box {
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.6;
+    }
+
+    /* Install banner */
+    .install-banner {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 16px);
+      left: 16px;
+      right: 16px;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 999;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+    }
+    .install-text { font-size: 13px; color: #ccc; }
+    .install-sub { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .install-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .install-close {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 6px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="project-title">Operation Peak Health</div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:1px;">12-WEEK FAT LOSS · VEGETARIAN · INTERMEDIATE</div>
+    </div>
+    <span class="phase-badge" id="phase-badge"></span>
+  </div>
+  <div class="week-strip" id="week-strip"></div>
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<!-- Content -->
+<div class="content" id="content"></div>
+
+<!-- Install banner (shown on first visit) -->
+<div class="install-banner hidden" id="install-banner">
+  <div>
+    <div class="install-text">📲 Add to Home Screen</div>
+    <div class="install-sub">Works offline · Saves your data</div>
+  </div>
+  <button class="install-btn" id="install-btn" style="background:#4ade80;color:#000;">Install</button>
+  <button class="install-close" id="install-close">✕</button>
+</div>
+
+<script>
+// ─── DATA ──────────────────────────────────────────────────────────────────
+
+const PHASES = [
+  { label: "FOUNDATION", weeks: [1,2,3,4], color: "#4ade80" },
+  { label: "BUILD",      weeks: [5,6,7,8],  color: "#fbbf24" },
+  { label: "PEAK",       weeks: [9,10,11,12], color: "#fb923c" },
+];
+
+function getPhase(w) { return w <= 4 ? 0 : w <= 8 ? 1 : 2; }
+function phaseColor(w) { return PHASES[getPhase(w)].color; }
+
+const WORKOUTS = {
+  foundation: [
+    { day:"Mon", type:"Strength A",    rest:false, ex:["Goblet Squat 3×12","DB Row 3×12","Push-Up 3×15","Plank 3×45s"] },
+    { day:"Tue", type:"Cardio / HIIT", rest:false, ex:["20 min HIIT (run or bike)","10 min walk cooldown"] },
+    { day:"Wed", type:"Rest / Walk",   rest:true,  ex:["30 min active walk","10 min stretch"] },
+    { day:"Thu", type:"Strength B",    rest:false, ex:["Romanian Deadlift 3×12","Overhead Press 3×12","Lunges 3×10 ea","Dead Bug 3×10"] },
+    { day:"Fri", type:"Cardio",        rest:false, ex:["30 min steady-state cardio","Outdoor run or bike"] },
+    { day:"Sat", type:"Optional",      rest:true,  ex:["Yoga / mobility","Hike or sport"] },
+    { day:"Sun", type:"Rest",          rest:true,  ex:["Full rest","Meal prep day"] },
+  ],
+  build: [
+    { day:"Mon", type:"Strength A+",   rest:false, ex:["Back Squat 4×10","Pull-Up / Lat Pulldown 4×10","DB Bench 4×10","Cable Row 4×12"] },
+    { day:"Tue", type:"HIIT",          rest:false, ex:["Tabata intervals 25 min","Burpees / jump rope / sprints"] },
+    { day:"Wed", type:"Strength B+",   rest:false, ex:["Deadlift 4×8","Arnold Press 4×10","Bulgarian Split Squat 3×10 ea","Pallof Press 3×12"] },
+    { day:"Thu", type:"Cardio",        rest:false, ex:["35 min moderate cardio","Incline treadmill or rowing"] },
+    { day:"Fri", type:"Strength C",    rest:false, ex:["Hip Thrust 4×12","Chest Fly 3×12","Tricep Dips 3×15","Bicycle Crunch 3×20"] },
+    { day:"Sat", type:"Active Recovery",rest:true, ex:["Light hike or swim","Full body stretch"] },
+    { day:"Sun", type:"Rest",          rest:true,  ex:["Rest & meal prep"] },
+  ],
+  peak: [
+    { day:"Mon", type:"Strength A MAX", rest:false, ex:["Squat 5×8 heavy","Weighted Pull-Up 4×8","Incline Press 4×8","Barbell Row 4×8"] },
+    { day:"Tue", type:"HIIT Intense",   rest:false, ex:["30 min HIIT","Sprint 10×30s","Box Jumps 3×10"] },
+    { day:"Wed", type:"Strength B MAX", rest:false, ex:["Deadlift 5×5 heavy","Push Press 4×8","Walking Lunge 4×12 ea","Hanging Knee Raise 3×15"] },
+    { day:"Thu", type:"Cardio",         rest:false, ex:["40 min cardio","Outdoor run or cycling"] },
+    { day:"Fri", type:"Full Body Finisher",rest:false,ex:["5 rounds circuit:","10 KB Swings + 10 Push-ups","10 Goblet Squats + 10 Rows","1 min rest between rounds"] },
+    { day:"Sat", type:"Active Recovery", rest:true, ex:["Yoga / mobility 45 min"] },
+    { day:"Sun", type:"Rest",            rest:true, ex:["Full rest","Weekly review + meal prep"] },
+  ],
+};
+
+const MEALS = [
+  { meal:"Breakfast", icon:"🌅", protein:"25–30g", prep:"5 min",
+    options:["Greek yogurt + berries + hemp seeds + honey","2-egg veggie omelette + whole grain toast + avocado","Overnight oats + chia + banana + almond butter"] },
+  { meal:"Lunch",     icon:"☀️", protein:"30–35g", prep:"15 min (batch)",
+    options:["Lentil + roasted veggie bowl with tahini","Chickpea salad wrap + hummus + spinach","Paneer tikka + brown rice + cucumber raita"] },
+  { meal:"Snack",     icon:"⚡", protein:"15–20g", prep:"2 min",
+    options:["Cottage cheese + pineapple","Edamame + sea salt","Protein shake + handful of nuts"] },
+  { meal:"Dinner",    icon:"🌙", protein:"30–35g", prep:"20–25 min",
+    options:["Tofu stir-fry + quinoa + broccoli","Black bean tacos + guac + corn tortilla","Veggie chili + dollop of Greek yogurt"] },
+];
+
+const RISKS = [
+  { risk:"Busy work schedule", level:"High", color:"#fb923c",
+    mitigation:"Have a 30-min minimum effective dose workout ready. Something always beats nothing.",
+    backup:"20-min home bodyweight circuit" },
+  { risk:"Meal prep time", level:"High", color:"#fb923c",
+    mitigation:"3-ingredient fallback meals always ready. Batch cook grains every Sunday.",
+    backup:"Eggs + spinach + toast is always the answer" },
+  { risk:"Motivation dip", level:"Medium", color:"#fbbf24",
+    mitigation:"Streak tracking + Never Miss Twice rule. Log even bad weeks — data beats guilt.",
+    backup:"Accountability check at Week 4 and Week 8" },
+  { risk:"Dietary allergen", level:"Low", color:"#4ade80",
+    mitigation:"Keep allergen-free fallback snacks stocked at all times.",
+    backup:"Identify and label all trigger ingredients upfront" },
+];
+
+const KPIS = [
+  { label:"Body Fat",        icon:"📉", unit:"%",    baseline:"—",       target:"Visible drop" },
+  { label:"Workout Attendance",icon:"🏋️",unit:"%",  baseline:"0%",      target:"80%+" },
+  { label:"Meal Compliance", icon:"🥗", unit:"%",    baseline:"0%",      target:"80%+" },
+  { label:"Energy Level",    icon:"⚡", unit:"/10",  baseline:"—",       target:"8+" },
+  { label:"Strength (Squat)",icon:"💪", unit:"kg",   baseline:"Log W1",  target:"+15–20%" },
+];
+
+const TABS = ["Overview","Workout","Nutrition","Risks","Review"];
+
+// ─── STATE ─────────────────────────────────────────────────────────────────
+
+let state = {
+  currentWeek: 1,
+  activeTab: "Overview",
+  checkedWorkouts: {},   // "week-day" -> bool
+  openMeal: null,
+  weekNotes: {},         // week -> string
+  energyRating: {},      // week -> number
+  workoutsLogged: {},    // week -> number
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem("peak-health-state");
+    if (saved) state = { ...state, ...JSON.parse(saved) };
+  } catch(e) {}
+}
+
+function saveState() {
+  try { localStorage.setItem("peak-health-state", JSON.stringify(state)); } catch(e) {}
+}
+
+// ─── HELPERS ───────────────────────────────────────────────────────────────
+
+function getWorkoutSet(w) {
+  return w <= 4 ? WORKOUTS.foundation : w <= 8 ? WORKOUTS.build : WORKOUTS.peak;
+}
+
+function weekProgress(w) {
+  const days = getWorkoutSet(w).filter(d => !d.rest);
+  const done = days.filter(d => state.checkedWorkouts[`${w}-${d.day}`]).length;
+  return days.length ? Math.round((done / days.length) * 100) : 0;
+}
+
+// ─── RENDER ────────────────────────────────────────────────────────────────
+
+function render() {
+  const w = state.currentWeek;
+  const p = getPhase(w);
+  const color = PHASES[p].color;
+
+  // Phase badge
+  const badge = document.getElementById("phase-badge");
+  badge.textContent = `MONTH ${p+1} · ${PHASES[p].label}`;
+  badge.style.color = color;
+  badge.style.borderColor = color + "55";
+
+  // Week strip
+  const strip = document.getElementById("week-strip");
+  strip.innerHTML = "";
+  for (let i = 1; i <= 12; i++) {
+    const pc = PHASES[getPhase(i)].color;
+    const isActive = i === w;
+    const btn = document.createElement("button");
+    btn.className = "week-btn";
+    btn.textContent = `W${i}`;
+    btn.style.background = isActive ? pc : "transparent";
+    btn.style.color = isActive ? "#000" : pc;
+    btn.style.fontWeight = isActive ? "600" : "400";
+    btn.style.opacity = isActive ? "1" : "0.45";
+    btn.onclick = () => { state.currentWeek = i; saveState(); render(); };
+    strip.appendChild(btn);
+  }
+
+  // Tabs
+  const tabsEl = document.getElementById("tabs");
+  tabsEl.innerHTML = "";
+  TABS.forEach(t => {
+    const btn = document.createElement("button");
+    btn.className = "tab-btn" + (t === state.activeTab ? " active" : "");
+    btn.textContent = t.toUpperCase();
+    btn.style.color = t === state.activeTab ? color : "";
+    btn.onclick = () => { state.activeTab = t; render(); };
+    tabsEl.appendChild(btn);
+  });
+
+  // Content
+  const content = document.getElementById("content");
+  switch(state.activeTab) {
+    case "Overview":   content.innerHTML = renderOverview(w, color, p); break;
+    case "Workout":    content.innerHTML = renderWorkout(w, color, p); break;
+    case "Nutrition":  content.innerHTML = renderNutrition(color); break;
+    case "Risks":      content.innerHTML = renderRisks(); break;
+    case "Review":     content.innerHTML = renderReview(w, color); break;
+  }
+
+  attachHandlers(w, color);
+}
+
+// ─── OVERVIEW ──────────────────────────────────────────────────────────────
+
+function renderOverview(w, color, p) {
+  const pct = weekProgress(w);
+  const phaseDesc = [
+    "Build the habit foundation. Consistency over intensity. 4 sessions/week, simple meals, daily tracking.",
+    "Increase intensity and volume. Progressive overload on all lifts. 5 sessions/week, more meal variety.",
+    "Maximum effort. Refined nutrition. Peak performance. Leave nothing on the table.",
+  ][p];
+
+  const sprintTasks = [
+    ...(p === 0 ? ["Take baseline measurements (weight, photos, key lifts)","Schedule all 4 workouts in your calendar this week"] : []),
+    ...(p === 1 ? ["Add +5% weight or +1–2 reps to all lifts vs last week","Try one new vegetarian protein recipe"] : []),
+    ...(p === 2 ? ["Go for a personal best on one key lift","Take progress photos to compare with Week 1"] : []),
+    "Do one 45-min Sunday meal prep session",
+    "Log all meals and workouts this week",
+    "Rate your energy every morning",
+  ];
+
+  return `
+    <div class="card accent" style="border-color:${color}44;border-left-color:${color};background:${color}08;margin-bottom:20px;">
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:${color};letter-spacing:2px;margin-bottom:6px;">CURRENT PHASE</div>
+      <div style="font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:8px;">${PHASES[p].label} — Month ${p+1}</div>
+      <div style="font-size:13px;color:#888;line-height:1.6;">${phaseDesc}</div>
+    </div>
+
+    <div class="section-label">KPI DASHBOARD</div>
+    <div class="kpi-grid">
+      ${KPIS.map(k => `
+        <div class="kpi-card">
+          <div class="kpi-icon">${k.icon}</div>
+          <div class="kpi-label">${k.label}</div>
+          <div class="kpi-values">
+            <span class="kpi-base">${k.baseline}</span>
+            <span class="kpi-target" style="color:${color};">→ ${k.target}</span>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+
+    <div class="section-label">WEEK ${w} PROGRESS</div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;">Workout Completion</span>
+        <span style="font-family:'DM Mono',monospace;color:${color};font-size:13px;">${pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${color};"></div></div>
+      <div class="hint-box" style="margin-top:12px;">Switch to <span style="color:${color};">Workout</span> tab to check off sessions →</div>
+    </div>
+
+    <div class="section-label" style="margin-top:20px;">WEEK ${w} SPRINT TASKS</div>
+    <div class="card" style="padding:4px 16px;">
+      ${sprintTasks.map(t => `
+        <div class="sprint-item">
+          <span class="sprint-arrow" style="color:${color};">›</span>
+          <span>${t}</span>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+// ─── WORKOUT ───────────────────────────────────────────────────────────────
+
+function renderWorkout(w, color, p) {
+  const days = getWorkoutSet(w);
+  return `
+    <div class="section-label">WEEK ${w} · ${PHASES[p].label} PHASE</div>
+    ${days.map(d => {
+      const key = `${w}-${d.day}`;
+      const done = state.checkedWorkouts[key];
+      return `
+        <div class="workout-day${d.rest ? " rest" : ""}${done ? " done" : ""}"
+             style="${done ? `border-color:${color}44;background:${color}08;` : ""}">
+          <div class="day-row">
+            <div class="day-info">
+              <span class="day-label">${d.day}</span>
+              <span class="day-type" style="${done ? `color:${color};` : ""}">${d.type}</span>
+            </div>
+            ${!d.rest ? `
+              <button class="check-btn" data-key="${key}"
+                style="${done ? `background:${color};border-color:${color};color:#000;` : ""}">
+                ${done ? "✓" : ""}
+              </button>
+            ` : ""}
+          </div>
+          ${!d.rest ? `
+            <div class="exercises">
+              ${d.ex.map(e => `<div class="exercise-item">· ${e}</div>`).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }).join("")}
+    <div class="card" style="margin-top:8px;">
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:${color};margin-bottom:8px;">💡 PROGRESSIVE OVERLOAD</div>
+      <div style="font-size:13px;color:#888;line-height:1.7;">
+        Each week, add <span style="color:${color};">5% more weight</span> or <span style="color:${color};">1–2 more reps</span> to strength exercises. Log your numbers.
+      </div>
+    </div>
+  `;
+}
+
+// ─── NUTRITION ─────────────────────────────────────────────────────────────
+
+function renderNutrition(color) {
+  return `
+    <div class="section-label">DAILY MEAL STRUCTURE</div>
+    <div class="card" style="margin-bottom:16px;">
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:${color};margin-bottom:6px;">DAILY PROTEIN TARGET</div>
+      <div style="font-family:'DM Serif Display',serif;font-size:28px;color:#fff;margin-bottom:4px;">100–120g</div>
+      <div style="font-size:12px;color:#666;">Spread across 4 meals · Vegetarian sources · ~1.6–2g per kg bodyweight</div>
+    </div>
+
+    ${MEALS.map((m, i) => `
+      <button class="meal-btn${state.openMeal === i ? " open" : ""}" data-meal="${i}"
+              style="${state.openMeal === i ? `border-color:${color}44;` : ""}">
+        <div class="meal-info">
+          <span class="meal-icon">${m.icon}</span>
+          <div>
+            <div class="meal-name">${m.meal}</div>
+            <div class="meal-meta">~${m.protein} protein · ${m.prep}</div>
+          </div>
+        </div>
+        <span class="meal-toggle" style="color:${color};">${state.openMeal === i ? "−" : "+"}</span>
+      </button>
+      ${state.openMeal === i ? `
+        <div class="meal-options" style="border-color:${color}33;background:${color}06;">
+          ${m.options.map(opt => `
+            <div class="meal-option">
+              <span class="meal-arrow" style="color:${color};">›</span>
+              <span>${opt}</span>
+            </div>
+          `).join("")}
+        </div>
+      ` : ""}
+    `).join("")}
+
+    <div class="card" style="margin-top:12px;">
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:${color};margin-bottom:10px;">🧺 SUNDAY BATCH COOK (45 MIN)</div>
+      ${["Cook a big pot of grains (quinoa, brown rice, farro)","Roast a tray of vegetables (whatever's in fridge)","Hard boil 6–8 eggs","Cook a large batch of lentils or chickpeas","Prep a sauce (tahini, yogurt-herb, etc.)"]
+        .map((item, i) => `
+          <div style="font-size:13px;color:#888;margin-bottom:8px;display:flex;gap:8px;">
+            <span style="font-family:'DM Mono',monospace;color:#333;">${i+1}.</span>
+            <span>${item}</span>
+          </div>
+        `).join("")}
+      <div class="hint-box">Mix & match these 5 components into any meal. Removes all decision fatigue.</div>
+    </div>
+  `;
+}
+
+// ─── RISKS ─────────────────────────────────────────────────────────────────
+
+function renderRisks() {
+  return `
+    <div class="section-label">RISK REGISTER</div>
+    ${RISKS.map(r => `
+      <div class="risk-card" style="background:#0f0f0f;border-color:${r.color}22;border-left-color:${r.color};">
+        <div class="risk-header">
+          <span class="risk-name">${r.risk}</span>
+          <span class="risk-badge" style="background:${r.color}22;color:${r.color};">${r.level.toUpperCase()}</span>
+        </div>
+        <div class="risk-text">${r.mitigation}</div>
+        <div class="risk-backup">🔄 BACKUP: ${r.backup}</div>
+      </div>
+    `).join("")}
+    <div class="card" style="margin-top:4px;">
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:#4ade80;margin-bottom:8px;">THE NEVER MISS TWICE RULE</div>
+      <div style="font-size:13px;color:#888;line-height:1.7;">
+        Missing one workout or meal is normal. Missing two in a row is the start of a pattern. Whatever happens — never let a skip become a streak. One bad day is an outlier. Two is a trend.
+      </div>
+    </div>
+  `;
+}
+
+// ─── REVIEW ────────────────────────────────────────────────────────────────
+
+function renderReview(w, color) {
+  return `
+    <div class="section-label">WEEK ${w} REVIEW</div>
+
+    <div class="card" style="margin-bottom:10px;">
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:#555;margin-bottom:12px;">ENERGY LEVEL THIS WEEK</div>
+      <div class="rating-row">
+        ${[1,2,3,4,5,6,7,8,9,10].map(n => `
+          <button class="rating-btn${state.energyRating[w] === n ? " active" : ""}"
+                  data-energy="${n}"
+                  style="${state.energyRating[w] === n ? `background:${color};` : ""}">
+            ${n}
+          </button>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:10px;">
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:#555;margin-bottom:12px;">WORKOUTS COMPLETED</div>
+      <div class="rating-row">
+        ${[0,1,2,3,4,5].map(n => `
+          <button class="rating-btn${state.workoutsLogged[w] === n ? " active" : ""}"
+                  data-logged="${n}"
+                  style="${state.workoutsLogged[w] === n ? `background:${color};` : ""}">
+            ${n}
+          </button>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:#555;margin-bottom:12px;">NOTES & REFLECTIONS</div>
+      <textarea id="week-notes" placeholder="What went well? What was hard? What to adjust next week?">${state.weekNotes[w] || ""}</textarea>
+    </div>
+
+    <div class="section-label">12-WEEK LOG</div>
+    <div class="week-log-grid">
+      ${Array.from({length:12},(_,i)=>i+1).map(ww => {
+        const pc = PHASES[getPhase(ww)].color;
+        const isActive = ww === w;
+        const hasData = state.energyRating[ww] || state.workoutsLogged[ww] !== undefined || state.weekNotes[ww];
+        return `
+          <button class="week-log-btn" data-goto="${ww}"
+                  style="border-color:${isActive ? pc : hasData ? pc+"44" : "var(--border)"};background:${isActive ? pc+"15" : "transparent"};">
+            <div class="week-log-num" style="color:${isActive ? pc : "#555"};">W${ww}</div>
+            <div class="week-log-data">
+              ${state.energyRating[ww] ? `<span style="color:${pc};font-size:10px;">⚡${state.energyRating[ww]}</span>` : ""}
+              ${state.workoutsLogged[ww] !== undefined ? `<span style="color:${pc};font-size:10px;"> 🏋️${state.workoutsLogged[ww]}</span>` : ""}
+            </div>
+          </button>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+// ─── EVENT HANDLERS ────────────────────────────────────────────────────────
+
+function attachHandlers(w, color) {
+  // Workout checkboxes
+  document.querySelectorAll("[data-key]").forEach(btn => {
+    btn.onclick = () => {
+      const key = btn.dataset.key;
+      state.checkedWorkouts[key] = !state.checkedWorkouts[key];
+      saveState(); render();
+    };
+  });
+
+  // Meal toggles
+  document.querySelectorAll("[data-meal]").forEach(btn => {
+    btn.onclick = () => {
+      const i = parseInt(btn.dataset.meal);
+      state.openMeal = state.openMeal === i ? null : i;
+      render();
+    };
+  });
+
+  // Energy rating
+  document.querySelectorAll("[data-energy]").forEach(btn => {
+    btn.onclick = () => {
+      state.energyRating[w] = parseInt(btn.dataset.energy);
+      saveState(); render();
+    };
+  });
+
+  // Workouts logged
+  document.querySelectorAll("[data-logged]").forEach(btn => {
+    btn.onclick = () => {
+      state.workoutsLogged[w] = parseInt(btn.dataset.logged);
+      saveState(); render();
+    };
+  });
+
+  // Notes
+  const notesEl = document.getElementById("week-notes");
+  if (notesEl) {
+    notesEl.oninput = () => {
+      state.weekNotes[w] = notesEl.value;
+      saveState();
+    };
+  }
+
+  // Week log nav
+  document.querySelectorAll("[data-goto]").forEach(btn => {
+    btn.onclick = () => {
+      state.currentWeek = parseInt(btn.dataset.goto);
+      saveState(); render();
+    };
+  });
+}
+
+// ─── PWA INSTALL ───────────────────────────────────────────────────────────
+
+let deferredPrompt = null;
+
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.getElementById("install-banner");
+  if (!localStorage.getItem("install-dismissed")) {
+    banner.classList.remove("hidden");
+  }
+});
+
+document.getElementById("install-btn").onclick = async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const result = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  } else {
+    alert("To install:\niOS Safari: tap Share → Add to Home Screen\nAndroid Chrome: tap ⋮ → Add to Home Screen");
+  }
+  document.getElementById("install-banner").classList.add("hidden");
+};
+
+document.getElementById("install-close").onclick = () => {
+  document.getElementById("install-banner").classList.add("hidden");
+  localStorage.setItem("install-dismissed", "1");
+};
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+
+loadState();
+render();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
